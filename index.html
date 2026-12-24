@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Medi-Express — Préparer mon colis</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="gate" role="dialog" aria-modal="true" aria-label="Bienvenue"><canvas id="leds"></canvas><div class="gatebox"><h2>Allume la croix.</h2><p>Passe sur les points, ou entre directement.</p><button class="btn" id="enterMute" type="button">Entrer</button> <button class="link" id="enterSound" type="button">Entrer avec le son</button></div></div>
+<header><a class="logo" href="index.html">Medi-Express</a><a class="opt" href="#colis">Mon colis</a><a class="opt site" data-path="/suivi">Suivi</a><button class="link" id="sound" type="button" aria-pressed="false">Son : non</button></header>
+<main>
+<section class="hero"><div><h1>Ton colis santé, prêt en quatre gestes.</h1><p>Gélo prépare ta commande et un livreur te l'apporte à domicile.</p><a class="btn" href="#colis">Préparer mon colis</a> <a class="link site" data-path="/">Envoyer une ordonnance</a></div><div class="stage"><canvas id="mascot" role="img" aria-label="Gélo, une gélule en 3D qui suit le curseur du regard"></canvas></div></section>
+<section id="colis">
+<ol class="steps"><li>Choisir</li><li>Sceller</li><li>Étiqueter</li><li>Livrer</li></ol>
+<div class="notice" id="loadError" role="alert" hidden><span id="loadText"></span> <button class="link" id="retry" type="button" style="color:inherit">Réessayer</button></div>
+<div class="step" data-step="0"><div class="catalog"><h2>De quoi as-tu besoin ?</h2><label for="search" class="search-field">Rechercher un médicament<input id="search" type="search" placeholder="Nom, forme ou catégorie"></label><nav id="med-menu" class="med-menu" aria-label="Catégories de médicaments"></nav><div id="meds" class="med-list"></div><p id="none" hidden>Aucun médicament disponible pour cette recherche.</p></div>
+<aside><h2>Mon colis</h2><ul class="lines"></ul><p id="say" aria-live="polite">Ton colis est vide.</p><div class="sum"><span>Livraison</span><span class="fee"></span></div><div class="sum"><span>Total</span><b class="total"></b></div><div class="notice rxnote" hidden>Un médicament demande une ordonnance : un pharmacien devra la vérifier. <a class="site" data-path="/" target="_blank">Envoyer l'ordonnance</a></div><br><button class="btn" id="toSeal" type="button" disabled>Sceller le colis</button></aside></div>
+<div class="step center" data-step="1" hidden><h2>Maintiens pour sceller.</h2><div class="stage"></div><div class="bar"><i id="seal"></i></div><button class="btn" id="hold" type="button">Maintenir</button><button class="link" id="skip" type="button">Sceller sans maintenir</button><button class="link back" type="button">Modifier le colis</button></div>
+<form id="order">
+<div class="step center" data-step="2" hidden><h2>À quel nom ?</h2><div class="label" id="label" aria-hidden="true">Toi</div><label for="customer_name">Nom complet<input id="customer_name" name="customer_name" maxlength="120" autocomplete="name" required></label><button class="btn" id="toDeliver" type="button">Coller l'étiquette</button><button class="link back" type="button">Modifier le colis</button></div>
+<div class="step" data-step="3" hidden><div><h2>Où livrer ?</h2>
+<label for="customer_phone">Téléphone<input id="customer_phone" type="tel" name="customer_phone" maxlength="30" autocomplete="tel" required></label>
+<label for="delivery_address">Adresse<input id="delivery_address" name="delivery_address" maxlength="255" autocomplete="street-address" required></label>
+<label for="delivery_city">Ville<input id="delivery_city" name="delivery_city" maxlength="100" value="Libreville" required></label>
+<label for="customer_email">E-mail de confirmation (facultatif)<input id="customer_email" type="email" name="customer_email" maxlength="150" autocomplete="email"></label>
+<label for="delivery_notes">Repère pour le livreur (facultatif)<input id="delivery_notes" name="delivery_notes" maxlength="1000"></label>
+<label for="payment_method">Paiement<select id="payment_method" name="payment_method" required><option value="cash_on_delivery">Paiement à la livraison</option><option value="card">Carte bancaire</option><option value="mobile_money">Mobile Money</option></select></label></div>
+<aside><h2>Récapitulatif</h2><ul class="lines"></ul><div class="sum"><span>Livraison</span><span class="fee"></span></div><div class="sum"><span>Total</span><b class="total"></b></div><div class="notice rxnote" hidden>Ordonnance à faire vérifier par un pharmacien.</div><div id="items" hidden></div><div class="notice" id="orderError" role="alert" hidden></div><br><button class="btn" id="send">Confirmer la commande</button><button class="link back" type="button">Modifier</button></aside></div>
+</form><div class="step center" id="done" tabindex="-1" hidden><h2>Commande enregistrée</h2><div class="label" id="doneNumber" style="font-size:clamp(1.5rem,5vw,3rem)"></div><p id="doneText"></p><a class="btn" id="doneTrack" target="_blank" rel="noopener">Suivre ma livraison</a><button class="link" id="again" type="button">Nouvelle commande</button></div></section>
+</main>
+<section id="suivi" class="tracking" aria-labelledby="tracking-title">
+  <div>
+    <h2 id="tracking-title">Suivre une commande</h2>
+    <p>Saisissez le numéro de commande reçu après confirmation.</p>
+  </div>
+  <form id="tracking-form" class="tracking-form">
+    <label for="tracking-code">Numéro de commande
+      <input id="tracking-code" name="code" maxlength="60" required placeholder="Ex. MX-...">
+    </label>
+    <button class="btn" type="submit">Suivre</button>
+  </form>
+  <p id="tracking-result" role="status" aria-live="polite"></p>
+</section>
+<footer>
+  <nav class="footer-nav" aria-label="Navigation secondaire">
+    <a class="footer-btn" href="index.html">Boutique complète</a>
+    <a class="footer-btn" href="#suivi">Suivre une commande</a>
+  </nav>
+</footer>
+<script src="config.js"></script>
+<script src="api.js"></script>
+<script src="gelo.js"></script>
+<script src="boutique.js"></script>
+</body>
+</html>
