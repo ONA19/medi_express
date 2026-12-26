@@ -18,9 +18,9 @@ let MEDS = [], rows = [], activeCategory = 'Tous';
 const FEE = CONFIG.fraisLivraison, cart = {};
 const picked = () => MEDS.filter(m => cart[m.id]);
 const card = m => { const out = el('output'), minus = el('button', { type: 'button', textContent: '−', ariaLabel: 'Retirer ' + m.name }), plus = el('button', { type: 'button', textContent: '+', ariaLabel: 'Ajouter ' + m.name });
-  const sync = () => { out.textContent = cart[m.id] || 0; minus.disabled = !cart[m.id]; plus.disabled = (cart[m.id] || 0) >= Math.min(m.stock, 100) };
+  const sync = () => { out.textContent = cart[m.id] || 0; minus.disabled = !cart[m.id]; plus.disabled = m.price == null || (cart[m.id] || 0) >= Math.min(m.stock, 100) };
   const move = d => { cart[m.id] = (cart[m.id] || 0) + d; beep(d > 0 ? 620 : 380); sync(); refresh(); $('#say').textContent = !picked().length ? 'Ton colis est vide.' : m.name + (d > 0 ? ' ajouté.' : ' retiré.') }; minus.onclick = () => move(-1); plus.onclick = () => move(1); sync();
-  const text = el('div', {}, el('h3', { textContent: m.name }), el('p', { textContent: m.info }), el('p', { className: 'med-price', textContent: fmt(m.price) })); if (m.rx) text.append(el('span', { className: 'rx', textContent: 'Sur ordonnance' }));
+  const text = el('div', {}, el('h3', { textContent: m.name }), el('p', { textContent: m.info }), el('p', { className: 'med-price', textContent: m.price == null ? 'Prix à confirmer' : fmt(m.price) })); if (m.rx) text.append(el('span', { className: 'rx', textContent: 'Sur ordonnance' }));
   const thumb = m.photo ? el('img', { className: 'med-thumb', src: m.photo, alt: m.name, loading: 'lazy' }) : el('div', { className: 'med-thumb med-thumb-placeholder', textContent: '💊', ariaHidden: 'true' });
   const row = el('div', { className: 'med' }, thumb, text, el('div', { className: 'qty' }, minus, out, plus)); $('#meds').append(row); return [m, row] };
 const norm = s => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -314,15 +314,29 @@ syncAccountUI();
     result.textContent = error.message;
   }
 };
-const medPhoto = (label, bg, accent) => 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="18" fill="${bg}"/><rect x="22" y="28" width="84" height="72" rx="12" fill="#fff" opacity=".95"/><rect x="22" y="28" width="84" height="18" rx="8" fill="${accent}"/><circle cx="90" cy="76" r="14" fill="${accent}" opacity=".2"/><path d="M84 76h12M90 70v12" stroke="${accent}" stroke-width="3.5" stroke-linecap="round"/><text x="32" y="78" font-family="sans-serif" font-size="15" font-weight="700" fill="#04231a">${label}</text></svg>`);
+// Photos : Wikimedia Commons (licences libres, crédits affichés sous le catalogue).
+const commons = (path, file) => `https://thumb.wikimedia.org/wikipedia/commons/thumb/${path}/${encodeURIComponent(file)}/500px-${encodeURIComponent(file)}`;
+// Prix publiés par la Pharmacie Sainte Marie (Libreville), relevés le 27/12/2026 : voir `source`.
+// price: null = aucun prix gabonais trouvé ; le produit s'affiche mais ne peut pas être commandé.
+const SAINTE_MARIE = 'https://pharmacie-saintemarie-gabon.com/produit/';
 const FALLBACK_MEDS = [
-  { id: 1, name: 'Doliprane 1000 mg', generic: 'Paracétamol', category: 'Douleur & Fièvre', info: 'Douleur & Fièvre · Comprimés (boîte de 8)', price: 1500, photo: 'images/doliprane-1000.jpg', stock: 25, rx: false },
-  { id: 2, name: 'Paracétamol 500 mg', generic: 'Paracétamol', category: 'Douleur & Fièvre', info: 'Douleur & Fièvre · Comprimés (boîte de 16)', price: 1000, photo: medPhoto('500mg', '#063a29', '#35ee8b'), stock: 40, rx: false },
-  { id: 3, name: 'Ibuprofène 400 mg', generic: 'Ibuprofène', category: 'Douleur & Fièvre', info: 'Douleur & Fièvre · Comprimés pelliculés', price: 2200, photo: medPhoto('400mg', '#1e3a5f', '#38bdf8'), stock: 18, rx: false },
-  { id: 4, name: 'Amoxicilline 500 mg', generic: 'Amoxicilline', category: 'Antibiotiques', info: 'Antibiotiques · Gélules (boîte de 12)', price: 3500, photo: medPhoto('AMOX', '#4a2511', '#F4A261'), stock: 15, rx: true },
-  { id: 5, name: 'Vitamine C 1000 mg', generic: 'Acide ascorbique', category: 'Vitamines', info: 'Vitamines · Comprimés effervescents', price: 2800, photo: medPhoto('VIT C', '#422006', '#facc15'), stock: 30, rx: false },
-  { id: 6, name: 'Sérum physiologique', generic: 'Chlorure de sodium 0,9%', category: 'Soins & Hygiène', info: 'Soins & Hygiène · 20 unidoses', price: 1800, photo: medPhoto('0.9%', '#0f3d4c', '#22d3ee'), stock: 35, rx: false }
+  { id: 1, name: 'Doliprane 1000 mg', generic: 'Paracétamol', category: 'Douleur & Fièvre', info: 'Douleur & Fièvre · Comprimés (boîte de 8)', price: 1180, source: SAINTE_MARIE + 'doliprane-1000mg-8-comprimes/', photo: commons('1/13', 'Doliprane.jpg'), credit: ['Doliprane.jpg', 'Ptyx', 'CC BY-SA 4.0'], stock: 25, rx: false },
+  { id: 2, name: 'Doliprane 500 mg', generic: 'Paracétamol', category: 'Douleur & Fièvre', info: 'Douleur & Fièvre · Comprimés (boîte de 16)', price: 1130, source: SAINTE_MARIE + 'doliprane-500mg-16-comprimes/', photo: commons('a/a5', 'Medication_Paracetamol.JPG'), credit: ['Medication_Paracetamol.JPG', 'Mk2010', 'CC BY-SA 3.0'], stock: 40, rx: false },
+  { id: 3, name: 'Advil 200 mg', generic: 'Ibuprofène', category: 'Douleur & Fièvre', info: 'Douleur & Fièvre · Ibuprofène, comprimés (boîte de 20)', price: 1265, source: 'https://pharmacie-saintemarie-gabon.com/categorie-produit/categ_santego_1611/', photo: commons('b/b0', '200mg_ibuprofen_tablets.jpg'), credit: ['200mg_ibuprofen_tablets.jpg', 'Ragesoss', 'CC BY-SA 3.0'], stock: 18, rx: false },
+  { id: 4, name: 'Amoxicilline 500 mg', generic: 'Amoxicilline', category: 'Antibiotiques', info: 'Antibiotiques · Gélules (boîte de 12)', price: null, photo: commons('5/5e', 'Amoxicillin_500mg_capsules_on_a_plate_(Sandoz).jpg'), credit: ['Amoxicillin_500mg_capsules_on_a_plate_(Sandoz).jpg', 'Henrysz', 'CC BY 4.0'], stock: 15, rx: true },
+  { id: 5, name: 'Vitamine C 1000 mg', generic: 'Acide ascorbique', category: 'Vitamines', info: 'Vitamines · Comprimés effervescents', price: null, photo: commons('a/a9', 'Effervescent_tablet_of_vitamin_C_in_glass.jpg'), credit: ['Effervescent_tablet_of_vitamin_C_in_glass.jpg', 'Shixart1985', 'CC BY 2.0'], stock: 30, rx: false },
+  { id: 6, name: 'Sérum physiologique Babysoin', generic: 'Chlorure de sodium 0,9%', category: 'Soins & Hygiène', info: 'Soins & Hygiène · 20 unidoses', price: 3445, source: SAINTE_MARIE + 'serum-phy-b20/', photo: commons('6/67', 'مصل_فيزيولوجي.jpg'), credit: ['مصل_فيزيولوجي.jpg', 'Adnan7alm', 'CC BY-SA 4.0'], stock: 35, rx: false }
 ];
+const LICENSES = { 'CC BY 2.0': 'by/2.0', 'CC BY 4.0': 'by/4.0', 'CC BY-SA 3.0': 'by-sa/3.0', 'CC BY-SA 4.0': 'by-sa/4.0' };
+const link = (href, textContent) => el('a', { href, textContent, target: '_blank', rel: 'noopener' });
+function catalogNote() {
+  $('#catalog-note')?.remove();
+  if (!MEDS.some(m => m.credit)) return;
+  $('#meds').after(el('div', { id: 'catalog-note', className: 'catalog-note' },
+    el('p', { textContent: "Prix indicatifs, relevés le 27/12/2026 sur le site de la Pharmacie Sainte Marie (Libreville), sans affiliation. Photos d'illustration : l'emballage peut différer." }),
+    el('details', {}, el('summary', { textContent: 'Crédits photo' }), el('ul', {}, ...MEDS.filter(m => m.credit).map(({ name, credit: [file, author, license] }) =>
+      el('li', {}, name + ' : ', link('https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(file), author), ', ', link('https://creativecommons.org/licenses/' + LICENSES[license] + '/', license)))))));
+}
 
 async function load() {
   $('#loadError').hidden = true;
@@ -347,6 +361,7 @@ async function load() {
   }
   $('#meds').replaceChildren();
   rows = MEDS.map(card);
+  catalogNote();
   if (!MEDS.some(m => m.category === activeCategory) && activeCategory !== 'Tous') activeCategory = 'Tous';
   renderMenu();
   filter();
