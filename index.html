@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Medi-Express — Préparer mon colis</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=DM+Sans:wght@400;500;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <div id="gate" role="dialog" aria-modal="true" aria-label="Bienvenue"><canvas id="leds"></canvas><button
+      class="btn-outline btn-sm btn-icon gate-sound" id="enterSound" type="button" aria-label="Activer le son"
+      title="Activer le son">🔊</button>
+    <div class="gatebox">
+      <h2>Allume la croix.</h2>
+      <p>Passe sur les points, ou entre directement.</p>
+      <div class="actions"><button class="btn" id="enterMute" type="button">Entrer</button></div>
+    </div>
+  </div>
+  <header><a class="logo" href="index.html">Medi-Express</a><button class="btn-outline btn-sm" id="rx-toggle"
+      type="button">Ordonnance</button><button class="btn-outline btn-sm" id="blood-toggle" type="button">Don de
+      sang</button><button class="btn-outline btn-sm" id="cart-toggle" type="button">🛒 Panier (<span
+        id="cart-count">0</span>)</button><button class="btn-outline btn-sm" id="tracking-toggle"
+      type="button">Suivi</button><button class="btn-outline btn-sm" id="account-toggle" type="button"
+      aria-label="Mon compte">👤 Compte</button><button class="btn-outline btn-sm btn-icon" id="sound" type="button"
+      aria-pressed="false" aria-label="Son désactivé" title="Activer le son">🔇</button></header>
+  <main>
+    <section class="hero">
+      <div>
+        <h1>Ton colis santé, prêt en quatre gestes.</h1>
+        <p>Prépare ta commande et un livreur te l'apporte à domicile.</p>
+      </div>
+      <div class="stage"><canvas id="mascot" role="img"
+          aria-label="Gélo, une gélule en 3D qui suit le curseur du regard"></canvas></div>
+    </section>
+    <section id="colis">
+      <div class="step step-catalog" data-step="0">
+        <div class="catalog">
+          <label for="search" class="search-field">Rechercher un médicament<input
+              id="search" type="search" placeholder="Nom, forme ou catégorie"></label>
+          <nav id="med-menu" class="med-menu" aria-label="Catégories de médicaments"></nav>
+          <div id="meds" class="med-list"></div>
+          <p id="none" hidden>Aucun médicament disponible pour cette recherche.</p>
+        </div>
+      </div>
+      <div class="step center" data-step="1" hidden>
+        <h2>Maintiens pour sceller.</h2>
+        <div class="stage"></div>
+        <div class="bar"><i id="seal"></i></div>
+        <div class="actions"><button class="btn" id="hold" type="button">Maintenir</button><button
+            class="btn-outline back" type="button">Modifier le colis</button></div>
+      </div>
+      <form id="order">
+        <div class="step center" data-step="2" hidden>
+          <h2>À quel nom ?</h2>
+          <div class="label" id="label" aria-hidden="true">Toi</div><label for="customer_name">Nom complet<input
+              id="customer_name" name="customer_name" maxlength="120" autocomplete="name" required></label>
+          <div class="actions"><button class="btn" id="toDeliver" type="button">Coller l'étiquette</button><button
+              class="btn-outline back" type="button">Modifier le colis</button></div>
+        </div>
+        <div class="step" data-step="3" hidden>
+          <div>
+            <h2>Où livrer ?</h2>
+            <label for="customer_phone">Téléphone<input id="customer_phone" type="tel" name="customer_phone"
+                maxlength="30" autocomplete="tel" required></label>
+            <label for="delivery_address">Adresse<input id="delivery_address" name="delivery_address" maxlength="255"
+                autocomplete="street-address" required></label>
+            <label for="delivery_city">Ville<input id="delivery_city" name="delivery_city" maxlength="100"
+                value="Libreville" required></label>
+            <label for="customer_email">E-mail de confirmation (facultatif)<input id="customer_email" type="email"
+                name="customer_email" maxlength="150" autocomplete="email"></label>
+            <label for="delivery_notes">Repère pour le livreur (facultatif)<input id="delivery_notes"
+                name="delivery_notes" maxlength="1000"></label>
+            <label for="payment_method">Paiement<select id="payment_method" name="payment_method" required>
+                <option value="cash_on_delivery">Paiement à la livraison</option>
+                <option value="card">Carte bancaire</option>
+                <option value="mobile_money">Mobile Money</option>
+              </select></label>
+          </div>
+          <aside>
+            <h2>Récapitulatif</h2>
+            <ul class="lines"></ul>
+            <div class="sum"><span>Livraison</span><span class="fee"></span></div>
+            <div class="sum"><span>Total</span><b class="total"></b></div>
+            <div class="notice rxnote" hidden>Ordonnance à faire vérifier par un pharmacien.</div>
+            <div id="items" hidden></div>
+            <div class="notice" id="orderError" role="alert" hidden></div><br>
+            <div class="actions"><button class="btn" id="send">Confirmer la commande</button><button
+                class="btn-outline back" type="button">Modifier</button></div>
+          </aside>
+        </div>
+      </form>
+      <div class="step center" id="done" tabindex="-1" hidden>
+        <h2>Commande enregistrée</h2>
+        <div class="label" id="doneNumber" style="font-size:clamp(1.5rem,5vw,3rem)"></div>
+        <p id="doneText"></p>
+        <div class="actions"><a class="btn" id="doneTrack" target="_blank" rel="noopener">Suivre ma livraison</a><button
+            class="btn-outline" id="again" type="button">Nouvelle commande</button></div>
+      </div>
+    </section>
+  </main>
+  <div id="cart-modal" class="account-modal" role="dialog" aria-modal="true" aria-labelledby="cart-title" hidden>
+    <aside class="cart-card">
+      <div class="account-head">
+        <h2 id="cart-title">Mon colis</h2>
+        <button class="btn-outline btn-sm" id="cart-close" type="button" aria-label="Fermer">✕</button>
+      </div>
+      <ul class="lines"></ul>
+      <p id="say" aria-live="polite">Ton colis est vide.</p>
+      <div class="sum"><span>Livraison</span><span class="fee"></span></div>
+      <div class="sum"><span>Total</span><b class="total"></b></div>
+      <div class="notice rxnote" hidden>Un médicament demande une ordonnance : un pharmacien devra la vérifier. <a
+          class="site" data-path="/" target="_blank">Envoyer l'ordonnance</a></div>
+      <br><button class="btn" id="toSeal" type="button" disabled>Sceller le colis</button>
+    </aside>
+  </div>
+  <div id="tracking-modal" class="account-modal" role="dialog" aria-modal="true" aria-labelledby="tracking-title"
+    hidden>
+    <div class="tracking-card">
+      <div class="account-head">
+        <h2 id="tracking-title">Suivre une commande</h2>
+        <button class="btn-outline btn-sm" id="tracking-close" type="button" aria-label="Fermer">✕</button>
+      </div>
+      <p>Saisis le numéro de commande reçu après confirmation.</p>
+      <form id="tracking-form" class="tracking-form">
+        <label for="tracking-code">Numéro de commande
+          <input id="tracking-code" name="code" maxlength="60" required placeholder="Ex. MX-...">
+        </label>
+        <button class="btn" type="submit">Suivre</button>
+      </form>
+      <p id="tracking-result" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+  <div class="notice" id="loadError" role="alert" hidden><span id="loadText"></span> <button class="btn-outline btn-sm"
+      id="retry" type="button">Réessayer</button></div>
+  <div id="account-modal" class="account-modal" role="dialog" aria-modal="true" aria-labelledby="account-title" hidden>
+    <div id="account-panel" class="account-card">
+      <div class="account-head">
+        <h2 id="account-title">Mon espace compte</h2>
+        <button class="btn-outline btn-sm" id="account-close" type="button" aria-label="Fermer">✕</button>
+      </div>
+      <p id="account-subtitle">Crée ton compte pour retrouver ton panier et suivre tes commandes.</p>
+      <form id="account-form" class="account-form">
+        <label for="acc_name">Nom complet<input id="acc_name" name="name" maxlength="120" required></label>
+        <label for="acc_phone">Téléphone<input id="acc_phone" type="tel" name="phone" maxlength="30" required></label>
+        <label for="acc_address">Adresse<input id="acc_address" name="address" maxlength="255" required></label>
+        <label for="acc_city">Ville<input id="acc_city" name="city" maxlength="100" value="Libreville" required></label>
+        <label for="acc_email">E-mail (facultatif)<input id="acc_email" type="email" name="email"
+            maxlength="150"></label>
+        <button class="btn" type="submit">Créer mon compte</button>
+      </form>
+      <div id="account-summary" hidden>
+        <p id="account-info"></p>
+        <div class="actions">
+          <button class="btn-outline btn-sm" id="account-edit" type="button">Modifier</button>
+          <button class="btn-outline btn-sm" id="account-logout" type="button">Déconnexion</button>
+        </div>
+      </div>
+      <div id="account-cart" class="account-cart">
+        <h3>Mon panier de médicaments</h3>
+        <ul class="lines"></ul>
+        <p id="account-cart-empty">Ton panier est vide pour le moment.</p>
+        <a class="btn btn-sm" href="#colis" id="account-go-colis">Choisir des médicaments</a>
+      </div>
+    </div>
+  </div>
+  <div id="rx-modal" class="account-modal" role="dialog" aria-modal="true" aria-labelledby="rx-title" hidden>
+    <div class="account-card">
+      <div class="account-head">
+        <h2 id="rx-title">Envoyer une ordonnance</h2>
+        <button class="btn-outline btn-sm" id="rx-close" type="button" aria-label="Fermer">✕</button>
+      </div>
+      <p>Scanne, télécharge ou remplis les informations de ton ordonnance.</p>
+      <form id="rx-form">
+        <div class="rx-scan-box">
+          <span>Scanner une ordonnance (caméra)</span>
+          <div class="rx-scan-controls">
+            <button class="btn-outline btn-sm" id="rx-cam-btn" type="button">📷 Ouvrir la caméra</button>
+            <button class="btn btn-sm" id="rx-snap-btn" type="button" hidden>📸 Prendre la photo</button>
+          </div>
+          <video id="rx-video" autoplay playsinline hidden></video>
+          <canvas id="rx-canvas" hidden></canvas>
+          <img id="rx-preview" alt="Aperçu de l'ordonnance scannée" hidden>
+        </div>
+        <label for="rx-file">Télécharger une ordonnance (photo ou PDF)
+          <input id="rx-file" type="file" accept="image/*,.pdf">
+        </label>
+        <label for="rx-patient">Nom du patient<input id="rx-patient" name="patient" maxlength="120" required></label>
+        <label for="rx-phone">Téléphone<input id="rx-phone" type="tel" name="phone" maxlength="30" required></label>
+        <label for="rx-doctor">Médecin prescripteur (facultatif)<input id="rx-doctor" name="doctor"
+            maxlength="120"></label>
+        <label for="rx-notes">Médicaments / précisions<input id="rx-notes" name="notes" maxlength="500"
+            placeholder="Ex. Doliprane 1000 mg, Amoxicilline..."></label>
+        <button class="btn" type="submit">Envoyer l'ordonnance</button>
+      </form>
+      <p id="rx-result" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+  <div id="blood-modal" class="account-modal" role="dialog" aria-modal="true" aria-labelledby="blood-title" hidden>
+    <div class="account-card">
+      <div class="account-head">
+        <h2 id="blood-title">Don de sang</h2>
+        <button class="btn-outline btn-sm" id="blood-close" type="button" aria-label="Fermer">✕</button>
+      </div>
+      <p>Inscris-toi pour faire un don de sang et aider les structures de santé.</p>
+      <form id="blood-form">
+        <label for="blood-name">Nom complet<input id="blood-name" name="name" maxlength="120" required></label>
+        <label for="blood-phone">Téléphone<input id="blood-phone" type="tel" name="phone" maxlength="30"
+            required></label>
+        <label for="blood-group">Groupe sanguin
+          <select id="blood-group" name="group" required>
+            <option value="Inconnu">Je ne connais pas mon groupe</option>
+            <option value="O+">O+</option>
+            <option value="O-">O-</option>
+            <option value="A+">A+</option>
+            <option value="A-">A-</option>
+            <option value="B+">B+</option>
+            <option value="B-">B-</option>
+            <option value="AB+">AB+</option>
+            <option value="AB-">AB-</option>
+          </select>
+        </label>
+        <label for="blood-city">Ville / Quartier<input id="blood-city" name="city" maxlength="100" value="Libreville"
+            required></label>
+        <label for="blood-date">Date souhaitée<input id="blood-date" type="date" name="date" required></label>
+        <button class="btn" type="submit">Valider mon inscription</button>
+      </form>
+      <p id="blood-result" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+  <div id="promo-modal" class="account-modal" role="dialog" aria-modal="true" aria-labelledby="promo-title" hidden>
+    <div class="account-card promo-card">
+      <div class="account-head">
+        <span class="promo-badge">Offre de bienvenue</span>
+        <button class="btn-outline btn-sm" id="promo-close" type="button" aria-label="Fermer">✕</button>
+      </div>
+      <h2 id="promo-title">Offre de bienvenue</h2>
+      <p>Profitez de la livraison gratuite à Libreville avec le code promo ci-dessous :</p>
+      <div class="promo-code" id="promo-code">BIENVENUE</div>
+    </div>
+  </div>
+  <footer class="site-footer">
+    <div class="footer-grid">
+      <div>
+        <strong class="logo">Medi-Express</strong>
+        <p>Livraison rapide de médicaments à domicile à Libreville et ses environs.</p>
+      </div>
+      <div>
+        <h3>Service client</h3>
+        <p>Disponible 7j/7 · 8h – 22h</p>
+        <p>Libreville, Gabon</p>
+      </div>
+      <div>
+        <h3>Accès rapide</h3>
+        <p><a href="#colis">Catalogue des médicaments</a></p>
+        <p><a href="#suivi" id="footer-track">Suivre une commande</a></p>
+      </div>
+    </div>
+    <p class="footer-copy">© 2026 Medi-Express — Tous droits réservés.</p>
+  </footer>
+  <script src="config.js"></script>
+  <script src="security.js"></script>
+  <script src="config.js"></script>
+  <script src="api.js"></script>
+  <script src="gelo.js"></script>
+  <script src="boutique.js"></script>
+</body>
+
+</html>
