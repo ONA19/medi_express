@@ -23,17 +23,18 @@
     </div>
   </div>
   <header><a class="logo" href="index.html">Medi-Express</a>
-    <button class="btn-outline btn-sm btn-icon burger-btn" id="menu-toggle" type="button"
-      aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mobile-drawer">☰</button>
+    <button class="btn-outline btn-sm btn-icon burger-btn" id="menu-toggle" type="button" aria-label="Ouvrir le menu"
+      aria-expanded="false" aria-controls="mobile-drawer">☰</button>
     <form class="header-search" id="header-search-form" role="search">
-      <input id="header-search" type="search" placeholder="Rechercher un médicament…" aria-label="Rechercher un médicament">
+      <input id="header-search" type="search" placeholder="Rechercher un médicament…"
+        aria-label="Rechercher un médicament">
       <button class="btn btn-sm" type="submit" aria-label="Rechercher">🔍</button>
     </form>
     <nav class="header-actions" aria-label="Navigation principale"><a class="btn-outline btn-sm" id="nav-meds"
         href="#colis">Médicaments</a><button class="btn-outline btn-sm" id="rx-toggle"
         type="button">Ordonnance</button><button class="btn-outline btn-sm" id="blood-toggle" type="button">Don de
-        sang</button><button class="btn-outline btn-sm" id="tracking-toggle"
-        type="button">Suivi</button><button class="btn-outline btn-sm" id="cart-toggle" type="button">🛒 Panier (<span
+        sang</button><button class="btn-outline btn-sm" id="tracking-toggle" type="button">Suivi</button><button
+        class="btn-outline btn-sm" id="cart-toggle" type="button">🛒 Panier (<span
           id="cart-count">0</span>)</button><button class="btn-outline btn-sm" id="account-toggle" type="button"
         aria-label="Mon compte">👤 Compte</button><button class="btn-outline btn-sm" id="theme-toggle" type="button"
         aria-label="Changer le thème" title="Paramètres : thème sombre ou clair">⚙️ Thème</button><button
@@ -43,24 +44,35 @@
   <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
   <aside id="mobile-drawer" class="mobile-drawer" aria-label="Menu mobile" aria-hidden="true">
     <div class="drawer-head">
-      <button class="drawer-close" id="drawer-close" type="button" aria-label="Fermer le menu">✕ <span>Menu</span></button>
+      <button class="drawer-close" id="drawer-close" type="button" aria-label="Fermer le menu">✕
+        <span>Menu</span></button>
     </div>
     <nav class="drawer-nav" aria-label="Navigation mobile">
-      <a class="drawer-item" id="drawer-meds" href="#colis"><span class="drawer-ico">💊</span><span class="drawer-lbl">Médicaments</span><span class="drawer-chev">›</span></a>
-      <button class="drawer-item" id="drawer-rx" type="button"><span class="drawer-ico">📄</span><span class="drawer-lbl">Ordonnance</span><span class="drawer-chev">›</span></button>
-      <button class="drawer-item" id="drawer-blood" type="button"><span class="drawer-ico">💧</span><span class="drawer-lbl">Don de sang</span><span class="drawer-chev">›</span></button>
-      <button class="drawer-item" id="drawer-tracking" type="button"><span class="drawer-ico">📍</span><span class="drawer-lbl">Suivi</span><span class="drawer-chev">›</span></button>
-      <button class="drawer-item" id="drawer-cart" type="button"><span class="drawer-ico">🛒</span><span class="drawer-lbl">Panier (<span id="drawer-cart-count">0</span>)</span><span class="drawer-chev">›</span></button>
-      <button class="drawer-item" id="drawer-account" type="button"><span class="drawer-ico">👤</span><span class="drawer-lbl">Compte</span><span class="drawer-chev">›</span></button>
-      <button class="drawer-item" id="drawer-theme" type="button"><span class="drawer-ico">⚙️</span><span class="drawer-lbl" id="drawer-theme-label">Thème : Sombre</span><span class="drawer-chev">›</span></button>
-      <button class="drawer-item drawer-item-sound" id="drawer-sound" type="button" aria-pressed="false" aria-label="Activer le son"><span class="drawer-ico" id="drawer-sound-ico">🔇</span><span class="drawer-lbl" id="drawer-sound-lbl">Son désactivé</span></button>
+      <a class="drawer-item" id="drawer-meds" href="#colis"><span class="drawer-ico">💊</span><span
+          class="drawer-lbl">Médicaments</span><span class="drawer-chev">›</span></a>
+      <button class="drawer-item" id="drawer-rx" type="button"><span class="drawer-ico">📄</span><span
+          class="drawer-lbl">Ordonnance</span><span class="drawer-chev">›</span></button>
+      <button class="drawer-item" id="drawer-blood" type="button"><span class="drawer-ico">💧</span><span
+          class="drawer-lbl">Don de sang</span><span class="drawer-chev">›</span></button>
+      <button class="drawer-item" id="drawer-tracking" type="button"><span class="drawer-ico">📍</span><span
+          class="drawer-lbl">Suivi</span><span class="drawer-chev">›</span></button>
+      <button class="drawer-item" id="drawer-cart" type="button"><span class="drawer-ico">🛒</span><span
+          class="drawer-lbl">Panier (<span id="drawer-cart-count">0</span>)</span><span
+          class="drawer-chev">›</span></button>
+      <button class="drawer-item" id="drawer-account" type="button"><span class="drawer-ico">👤</span><span
+          class="drawer-lbl">Compte</span><span class="drawer-chev">›</span></button>
+      <button class="drawer-item" id="drawer-theme" type="button"><span class="drawer-ico">⚙️</span><span
+          class="drawer-lbl" id="drawer-theme-label">Thème : Sombre</span><span class="drawer-chev">›</span></button>
+      <button class="drawer-item drawer-item-sound" id="drawer-sound" type="button" aria-pressed="false"
+        aria-label="Activer le son"><span class="drawer-ico" id="drawer-sound-ico">🔇</span><span class="drawer-lbl"
+          id="drawer-sound-lbl">Son désactivé</span></button>
     </nav>
   </aside>
   <main>
     <section class="hero">
       <div>
         <h1>Ton colis santé, prêt en quatre gestes.</h1>
-        <p>Prépare ta commande et un livreur te l'apporte à domicile.</p>
+        <p> MEDI-EXPRESS les soins jusqu'a votre porte.</p>
       </div>
       <div class="stage"><canvas id="mascot" role="img"
           aria-label="Gélo, une gélule en 3D qui suit le curseur du regard"></canvas></div>
@@ -68,8 +80,8 @@
     <section id="colis">
       <div class="step step-catalog" data-step="0">
         <div class="catalog">
-          <label for="search" class="search-field">Rechercher un médicament<input
-              id="search" type="search" placeholder="Nom, forme ou catégorie"></label>
+          <label for="search" class="search-field">Rechercher un médicament<input id="search" type="search"
+              placeholder="Nom, forme ou catégorie"></label>
           <nav id="med-menu" class="med-menu" aria-label="Catégories de médicaments"></nav>
           <div id="meds" class="med-list"></div>
           <p id="none" hidden>Aucun médicament disponible pour cette recherche.</p>
@@ -174,7 +186,8 @@
         <div class="account-photo-row">
           <img id="acc_photo_preview" class="account-avatar" alt="Aperçu de la photo de profil" hidden>
           <div class="account-photo-inputs">
-            <label for="acc_photo">Photo de profil (facultatif)<input id="acc_photo" type="file" accept="image/*"></label>
+            <label for="acc_photo">Photo de profil (facultatif)<input id="acc_photo" type="file"
+                accept="image/*"></label>
             <div class="rx-scan-controls">
               <button class="btn-outline btn-sm" id="acc-cam-btn" type="button">📷 Prendre une photo</button>
               <button class="btn btn-sm" id="acc-snap-btn" type="button" hidden>📸 Capturer</button>

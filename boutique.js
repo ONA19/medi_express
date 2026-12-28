@@ -500,9 +500,21 @@ function renderCatalog() {
 
 async function load(silent = false) {
   if (!silent) renderMenu();
+  const loadLocalCatalog = async () => {
+    try {
+      const res = await fetch('data/medications.json', { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const json = await res.json();
+      const items = (json.data || []).filter(m => m.is_active !== false && Number(m.stock_quantity || 0) > 0);
+      if (!items.length) throw new Error('Catalogue vide');
+      return items.map(mapApiMed);
+    } catch {
+      return FALLBACK_MEDS;
+    }
+  };
   if (!CONFIG.site && !isLocal) {
     if (!silent) {
-      MEDS = FALLBACK_MEDS;
+      MEDS = await loadLocalCatalog();
       renderCatalog();
     }
     return;
@@ -521,7 +533,7 @@ async function load(silent = false) {
   } catch (x) {
     console.warn('API Pharmacy Shop indisponible :', x.message);
     if (!silent) {
-      MEDS = FALLBACK_MEDS;
+      MEDS = await loadLocalCatalog();
       renderCatalog();
     }
   }
