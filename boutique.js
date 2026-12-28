@@ -513,6 +513,16 @@ async function load(silent = false) {
     $('#loadError').hidden = true;
     renderMenu();
   }
+  if (!CONFIG.site && !isLocal) {
+    if (!silent) {
+      MEDS = FALLBACK_MEDS;
+      $('#loadText').textContent = "Mode démonstration : saisis l'URL du dashboard Pharmacy Shop pour charger tes vrais produits.";
+      if ($('#api-url-input')) $('#api-url-input').value = '';
+      $('#loadError').hidden = false;
+      renderCatalog();
+    }
+    return;
+  }
   try {
     const fresh = (await apiAll('/medications?in_stock=1')).map(mapApiMed);
     if (!silent || medsSignature(fresh) !== medsSignature(MEDS)) {

@@ -3,6 +3,9 @@ const el = (t, p = {}, ...k) => { const n = Object.assign(document.createElement
 const fmt = v => Math.round(v).toLocaleString('fr-FR') + ' FCFA';
 
 async function api(path, { method = 'GET', body, apiKey } = {}) {
+  if (!CONFIG.site && !isLocal) {
+    throw new Error("Dashboard Pharmacy Shop non connecté : saisis l'URL du dashboard ci-dessous.");
+  }
   const form = body instanceof FormData;
   const headers = { Accept: 'application/json', 'ngrok-skip-browser-warning': 'true' };
   if (body && !form) headers['Content-Type'] = 'application/json';
