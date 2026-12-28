@@ -285,6 +285,7 @@ bindModal('#cart-toggle', '#cart-modal', '#cart-close');
 bindModal('#tracking-toggle', '#tracking-modal', '#tracking-close');
 bindModal('#blood-toggle', '#blood-modal', '#blood-close');
 
+$('#nav-meds')?.addEventListener('click', () => { go(0); });
 $('#footer-track')?.addEventListener('click', e => {
   e.preventDefault();
   if ($('#tracking-modal')) $('#tracking-modal').hidden = false;
