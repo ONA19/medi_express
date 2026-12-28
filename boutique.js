@@ -115,7 +115,23 @@ const filter = () => {
   });
   $('#none').hidden = n > 0;
 };
-$('#search').oninput = filter;
+$('#search').oninput = () => {
+  if ($('#header-search')) $('#header-search').value = $('#search').value;
+  filter();
+};
+if ($('#header-search')) {
+  $('#header-search').oninput = () => {
+    $('#search').value = $('#header-search').value;
+    filter();
+  };
+  $('#header-search-form')?.addEventListener('submit', e => {
+    e.preventDefault();
+    $('#search').value = $('#header-search').value;
+    filter();
+    go(0);
+    $('#colis').scrollIntoView();
+  });
+}
 
 const renderMenu = () => {
   const menu = $('#med-menu');
