@@ -32,12 +32,24 @@
         href="#colis">Médicaments</a><button class="btn-outline btn-sm" id="rx-toggle"
         type="button">Ordonnance</button><button class="btn-outline btn-sm" id="blood-toggle" type="button">Don de
         sang</button><button class="btn-outline btn-sm" id="tracking-toggle" type="button">Suivi</button><button
-        class="btn-outline btn-sm" id="cart-toggle" type="button">🛒 Panier (<span
-          id="cart-count">0</span>)</button><button class="btn-outline btn-sm" id="account-toggle" type="button"
-        aria-label="Mon compte">👤 Compte</button><button class="btn-outline btn-sm" id="theme-toggle" type="button"
-        aria-label="Changer le thème" title="Paramètres : thème sombre ou clair">⚙️ Thème</button><button
-        class="btn-outline btn-sm btn-icon" id="sound" type="button" aria-pressed="false" aria-label="Son désactivé"
-        title="Activer le son">🔇</button></nav>
+        class="btn-outline btn-sm nav-icon-btn" id="cart-toggle" type="button" aria-label="Panier" title="Panier"><svg
+          class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round" aria-hidden="true">
+          <circle cx="9" cy="21" r="1" />
+          <circle cx="20" cy="21" r="1" />
+          <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+        </svg><span class="nav-badge">(<span id="cart-count">0</span>)</span></button><button
+        class="btn-outline btn-sm nav-icon-btn" id="account-toggle" type="button" aria-label="Compte"
+        title="Compte"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+          <circle cx="12" cy="7" r="4" />
+        </svg></button><button class="btn-outline btn-sm nav-icon-btn" id="theme-toggle" type="button"
+        aria-label="Activer le mode sombre" title="Mode sombre"><svg class="nav-svg" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </svg></button><button class="btn-outline btn-sm btn-icon" id="sound" type="button" aria-pressed="false"
+        aria-label="Son désactivé" title="Activer le son">🔇</button></nav>
   </header>
   <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
   <aside id="mobile-drawer" class="mobile-drawer" aria-label="Menu mobile" aria-hidden="true">
