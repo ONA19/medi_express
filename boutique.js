@@ -385,37 +385,83 @@ function catalogNote() {
       el('li', {}, name + ' : ', link('https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(file), author), ', ', link('https://creativecommons.org/licenses/' + LICENSES[license] + '/', license)))))));
 }
 
-async function load() {
-  $('#loadError').hidden = true;
-  renderMenu();
-  try {
-    MEDS = (await apiAll('/medications?in_stock=1')).map(m => ({
-      id: m.id,
-      name: m.name,
-      generic: m.generic_name,
-      category: m.category || 'Autres',
-      info: [m.category, m.form].filter(Boolean).join(' · '),
-      price: m.price,
-      photo: m.image_url || m.photo_url || m.image || m.photo || '',
-      stock: m.stock_quantity,
-      rx: m.requires_prescription
-    }));
-  } catch (x) {
-    MEDS = FALLBACK_MEDS;
-    $('#loadText').textContent = x.message + ' (Catalogue de démonstration affiché.)';
-    $('#loadError').hidden = false;
-  }
+function resolvePhoto(url) {
+  if (!url) return '';
+  if (!CONFIG.site) return url;
+  if (url.startsWith('/')) return CONFIG.site + url;
+  return url.replace(/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?/i, CONFIG.site);
+}
+
+const mapApiMed = m => ({
+  id: m.id,
+  name: m.name,
+  generic: m.generic_name,
+  category: m.category || 'Autres',
+  info: [m.category, m.form].filter(Boolean).join(' · '),
+  price: m.price,
+  photo: resolvePhoto(m.image_url || m.photo_url || m.image || m.photo || ''),
+  stock: m.stock_quantity,
+  rx: m.requires_prescription
+});
+
+const medsSignature = list => list.map(m => [m.id, m.name, m.price, m.stock, m.rx, m.category, m.photo].join('|')).join(';;');
+
+function renderCatalog() {
   $('#meds').replaceChildren();
   rows = MEDS.map(card);
   catalogNote();
   if (!MEDS.some(m => m.category === activeCategory) && activeCategory !== 'Tous') activeCategory = 'Tous';
   renderMenu();
   filter();
+  refresh();
 }
-$('#retry').onclick = load;
+
+async function load(silent = false) {
+  if (!silent) {
+    $('#loadError').hidden = true;
+    renderMenu();
+  }
+  try {
+    const fresh = (await apiAll('/medications?in_stock=1')).map(mapApiMed);
+    if (!silent || medsSignature(fresh) !== medsSignature(MEDS)) {
+      MEDS = fresh;
+      Object.keys(cart).forEach(id => {
+        const found = MEDS.find(m => String(m.id) === String(id));
+        if (!found) delete cart[id];
+        else if (cart[id] > Math.min(found.stock, 100)) cart[id] = Math.min(found.stock, 100);
+      });
+      renderCatalog();
+    }
+    $('#loadError').hidden = true;
+  } catch (x) {
+    if (!silent) {
+      MEDS = FALLBACK_MEDS;
+      $('#loadText').textContent = x.message + ' (Catalogue de démonstration affiché.)';
+      if ($('#api-url-input')) $('#api-url-input').value = CONFIG.site || '';
+      $('#loadError').hidden = false;
+      renderCatalog();
+    }
+  }
+}
+
+$('#api-url-save')?.addEventListener('click', () => {
+  const val = ($('#api-url-input')?.value || '').trim().replace(/\/+$/, '');
+  if (!/^https?:\/\//i.test(val)) {
+    $('#loadText').textContent = 'Entre une URL valide commençant par http:// ou https://';
+    return;
+  }
+  localStorage.setItem('medi_api_url', val);
+  CONFIG.site = val;
+  CONFIG.api = val + '/api/v1';
+  load();
+});
+
+$('#retry').onclick = () => load(false);
 refresh();
 go(0);
-load();
+load(false);
+setInterval(() => { if (!document.hidden) load(true); }, 15000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) load(true); });
 
 (() => {
   const modal = $('#promo-modal');
