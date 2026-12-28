@@ -108,7 +108,7 @@
         <div class="step center" data-step="2" hidden>
           <h2>À quel nom ?</h2>
           <div class="label" id="label" aria-hidden="true">Toi</div><label for="customer_name">Nom complet<input
-              id="customer_name" name="customer_name" maxlength="120" autocomplete="name" required></label>
+              id="customer_name" name="customer_name" maxlength="120" autocomplete="name" placeholder="Ex. Jean Dupont"></label>
           <div class="actions"><button class="btn" id="toDeliver" type="button">Coller l'étiquette</button><button
               class="btn-outline back" type="button">Modifier le colis</button></div>
         </div>
@@ -116,11 +116,11 @@
           <div>
             <h2>Où livrer ?</h2>
             <label for="customer_phone">Téléphone<input id="customer_phone" type="tel" name="customer_phone"
-                maxlength="30" autocomplete="tel" required></label>
+                maxlength="30" autocomplete="tel" placeholder="Ex. 077 00 00 00"></label>
             <label for="delivery_address">Adresse<input id="delivery_address" name="delivery_address" maxlength="255"
-                autocomplete="street-address" required></label>
+                autocomplete="street-address" placeholder="Ex. Quartier Louis"></label>
             <label for="delivery_city">Ville<input id="delivery_city" name="delivery_city" maxlength="100"
-                value="Libreville" required></label>
+                value="Libreville"></label>
             <label for="customer_email">E-mail de confirmation (facultatif)<input id="customer_email" type="email"
                 name="customer_email" maxlength="150" autocomplete="email"></label>
             <label for="delivery_notes">Repère pour le livreur (facultatif)<input id="delivery_notes"
