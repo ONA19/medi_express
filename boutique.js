@@ -81,10 +81,14 @@ const card = m => {
   const out = el('output');
   const minus = el('button', { type: 'button', textContent: '−', ariaLabel: 'Retirer ' + m.name });
   const plus = el('button', { type: 'button', textContent: '+', ariaLabel: 'Ajouter ' + m.name });
+  const addBtn = el('button', { type: 'button', className: 'btn btn-sm med-add', textContent: '🛒 Ajouter au panier' });
   const sync = () => {
-    out.textContent = cart[m.id] || 0;
-    minus.disabled = !cart[m.id];
-    plus.disabled = m.price == null || (cart[m.id] || 0) >= Math.min(m.stock, 100);
+    const qty = cart[m.id] || 0;
+    const maxed = m.price == null || qty >= Math.min(m.stock, 100);
+    out.textContent = qty;
+    minus.disabled = !qty;
+    plus.disabled = maxed;
+    addBtn.disabled = maxed;
   };
   const move = d => {
     cart[m.id] = (cart[m.id] || 0) + d;
@@ -95,6 +99,7 @@ const card = m => {
   };
   minus.onclick = () => move(-1);
   plus.onclick = () => move(1);
+  addBtn.onclick = () => move(1);
   sync();
   const text = el('div', {},
     el('h3', { textContent: m.name }),
@@ -105,7 +110,7 @@ const card = m => {
   const thumb = m.photo
     ? el('img', { className: 'med-thumb', src: m.photo, alt: m.name, loading: 'lazy' })
     : el('div', { className: 'med-thumb med-thumb-placeholder', textContent: '💊', ariaHidden: 'true' });
-  const row = el('div', { className: 'med' }, thumb, text, el('div', { className: 'qty' }, minus, out, plus));
+  const row = el('div', { className: 'med' }, thumb, text, el('div', { className: 'qty' }, minus, out, plus), addBtn);
   $('#meds').append(row);
   return [m, row];
 };
@@ -171,6 +176,8 @@ function refresh() {
   $$('.total').forEach(t => t.textContent = fmt(p.length ? sub + FEE : 0));
   $$('.rxnote').forEach(n => n.hidden = !p.some(m => m.rx));
   $('#toSeal').disabled = $('#send').disabled = !p.length;
+  $$('.side-seal').forEach(b => b.disabled = !p.length);
+  $$('.side-empty').forEach(e => e.hidden = p.length > 0);
   if ($('#cart-count')) $('#cart-count').textContent = count;
   if ($('#drawer-cart-count')) $('#drawer-cart-count').textContent = count;
   if ($('#account-cart-empty')) $('#account-cart-empty').hidden = p.length > 0;
@@ -187,6 +194,7 @@ function go(i) {
   G.place();
 }
 $('#toSeal').onclick = () => { if ($('#cart-modal')) $('#cart-modal').hidden = true; go(1); $('#colis').scrollIntoView(); };
+$$('.side-seal').forEach(b => b.onclick = () => { go(1); $('#colis').scrollIntoView(); });
 $$('.back').forEach(b => b.onclick = () => { holding = false; go(0); });
 const show = v => { G.gap = 1 - v; $('#seal').style.width = v * 100 + '%'; };
 const sealed = () => { holding = false; beep(880, .5); go(2); $('#customer_name').focus(); };
