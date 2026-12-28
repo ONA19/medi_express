@@ -70,7 +70,6 @@ if (gate) {
     removeEventListener('resize', layout);
   };
   $('#enterMute').onclick = () => enter(false);
-  $('#enterSound').onclick = () => enter(true);
 }
 
 let MEDS = [], rows = [], activeCategory = 'Tous';
