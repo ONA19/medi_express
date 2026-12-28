@@ -166,13 +166,17 @@ const renderMenu = () => {
   });
 };
 
+let promoApplied = false;
+const currentFee = () => (promoApplied ? 0 : FEE);
+
 function refresh() {
   const p = picked();
   const sub = p.reduce((s, m) => s + m.price * cart[m.id], 0);
   const count = p.reduce((s, m) => s + cart[m.id], 0);
+  const fee = p.length ? currentFee() : 0;
   $$('.lines').forEach(u => u.replaceChildren(...p.map(m => el('li', {}, el('span', { textContent: cart[m.id] + ' × ' + m.name }), el('span', { textContent: fmt(m.price * cart[m.id]) })))));
-  $$('.fee').forEach(f => f.textContent = fmt(FEE));
-  $$('.total').forEach(t => t.textContent = fmt(p.length ? sub + FEE : 0));
+  $$('.fee').forEach(f => f.textContent = promoApplied && p.length ? 'Gratuite (BIENVENUE)' : fmt(FEE));
+  $$('.total').forEach(t => t.textContent = fmt(p.length ? sub + fee : 0));
   $$('.rxnote').forEach(n => n.hidden = !p.some(m => m.rx));
   $('#toSeal').disabled = $('#send').disabled = !p.length;
   if ($('#cart-count')) $('#cart-count').textContent = count;
@@ -180,6 +184,19 @@ function refresh() {
   if ($('#account-cart-empty')) $('#account-cart-empty').hidden = p.length > 0;
   $('#items').replaceChildren(...p.flatMap((m, i) => [['medication_id', m.id], ['quantity', cart[m.id]]].map(([k, v]) => el('input', { type: 'hidden', name: `items[${i}][${k}]`, value: v }))));
 }
+
+$('#promo-apply')?.addEventListener('click', () => {
+  const code = ($('#promo-input')?.value || '').trim().toUpperCase();
+  const fb = $('#promo-feedback');
+  if (code === 'BIENVENUE') {
+    promoApplied = true;
+    if (fb) fb.textContent = 'Code BIENVENUE appliqué : livraison gratuite !';
+  } else {
+    promoApplied = false;
+    if (fb) fb.textContent = code ? 'Code promo invalide.' : '';
+  }
+  refresh();
+});
 
 let amount = 0, holding = false, prev = 0;
 function go(i) {
@@ -255,10 +272,17 @@ $('#order').onsubmit = async e => {
   try {
     const { data: o } = await api('/orders', {
       method: 'POST',
-      body: { ...f, items: picked().map(m => ({ medication_id: m.id, quantity: cart[m.id] })) }
+      body: {
+        ...f,
+        delivery_fee: currentFee(),
+        items: picked().map(m => ({ medication_id: m.id, quantity: cart[m.id] }))
+      }
     });
     lastCreatedOrderNumber = o.order_number;
     localStorage.setItem('medi_active_order', JSON.stringify({ order_number: o.order_number, status_label: o.status_label || o.status || 'Enregistrée' }));
+    Object.keys(cart).forEach(k => delete cart[k]);
+    promoApplied = false;
+    renderCatalog();
     syncAccountUI();
     beep(880, .5);
     $('#order').hidden = true;

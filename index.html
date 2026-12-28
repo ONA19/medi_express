@@ -122,12 +122,17 @@
           <aside>
             <h2>Récapitulatif</h2>
             <ul class="lines"></ul>
+            <div class="promo-row">
+              <input id="promo-input" type="text" placeholder="Code promo (ex. BIENVENUE)" aria-label="Code promo">
+              <button class="btn-outline btn-sm" id="promo-apply" type="button">Appliquer</button>
+            </div>
+            <p id="promo-feedback" class="promo-feedback" role="status" aria-live="polite"></p>
             <div class="sum"><span>Livraison</span><span class="fee"></span></div>
             <div class="sum"><span>Total</span><b class="total"></b></div>
             <div class="notice rxnote" hidden>Ordonnance à faire vérifier par un pharmacien.</div>
             <div id="items" hidden></div>
             <div class="notice" id="orderError" role="alert" hidden></div><br>
-            <div class="actions"><button class="btn" id="send">Confirmer la commande</button><button
+            <div class="actions"><button class="btn" id="send" type="submit">Confirmer la commande</button><button
                 class="btn-outline back" type="button">Modifier</button></div>
           </aside>
         </div>
