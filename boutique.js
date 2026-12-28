@@ -509,16 +509,10 @@ function renderCatalog() {
 }
 
 async function load(silent = false) {
-  if (!silent) {
-    $('#loadError').hidden = true;
-    renderMenu();
-  }
+  if (!silent) renderMenu();
   if (!CONFIG.site && !isLocal) {
     if (!silent) {
       MEDS = FALLBACK_MEDS;
-      $('#loadText').textContent = "Mode démonstration : saisis l'URL du dashboard Pharmacy Shop pour charger tes vrais produits.";
-      if ($('#api-url-input')) $('#api-url-input').value = '';
-      $('#loadError').hidden = false;
       renderCatalog();
     }
     return;
@@ -534,31 +528,15 @@ async function load(silent = false) {
       });
       renderCatalog();
     }
-    $('#loadError').hidden = true;
   } catch (x) {
+    console.warn('API Pharmacy Shop indisponible :', x.message);
     if (!silent) {
       MEDS = FALLBACK_MEDS;
-      $('#loadText').textContent = x.message + ' (Catalogue de démonstration affiché.)';
-      if ($('#api-url-input')) $('#api-url-input').value = CONFIG.site || '';
-      $('#loadError').hidden = false;
       renderCatalog();
     }
   }
 }
 
-$('#api-url-save')?.addEventListener('click', () => {
-  const val = ($('#api-url-input')?.value || '').trim().replace(/\/+$/, '');
-  if (!/^https?:\/\//i.test(val)) {
-    $('#loadText').textContent = 'Entre une URL valide commençant par http:// ou https://';
-    return;
-  }
-  localStorage.setItem('medi_api_url', val);
-  CONFIG.site = val;
-  CONFIG.api = val + '/api/v1';
-  load();
-});
-
-$('#retry').onclick = () => load(false);
 refresh();
 go(0);
 load(false);
