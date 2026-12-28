@@ -176,8 +176,6 @@ function refresh() {
   $$('.total').forEach(t => t.textContent = fmt(p.length ? sub + FEE : 0));
   $$('.rxnote').forEach(n => n.hidden = !p.some(m => m.rx));
   $('#toSeal').disabled = $('#send').disabled = !p.length;
-  $$('.side-seal').forEach(b => b.disabled = !p.length);
-  $$('.side-empty').forEach(e => e.hidden = p.length > 0);
   if ($('#cart-count')) $('#cart-count').textContent = count;
   if ($('#drawer-cart-count')) $('#drawer-cart-count').textContent = count;
   if ($('#account-cart-empty')) $('#account-cart-empty').hidden = p.length > 0;
@@ -194,7 +192,6 @@ function go(i) {
   G.place();
 }
 $('#toSeal').onclick = () => { if ($('#cart-modal')) $('#cart-modal').hidden = true; go(1); $('#colis').scrollIntoView(); };
-$$('.side-seal').forEach(b => b.onclick = () => { go(1); $('#colis').scrollIntoView(); });
 $$('.back').forEach(b => b.onclick = () => { holding = false; go(0); });
 const show = v => { G.gap = 1 - v; $('#seal').style.width = v * 100 + '%'; };
 const sealed = () => { holding = false; beep(880, .5); go(2); $('#customer_name').focus(); };
