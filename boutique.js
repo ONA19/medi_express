@@ -275,6 +275,49 @@ function syncAccountUI() {
   if (activeOrder && $('#tracking-result') && !$('#tracking-result').textContent) {
     $('#tracking-result').textContent = 'Commande en cours : ' + activeOrder.order_number + ' — statut : ' + (activeOrder.status_label || 'en cours') + '.';
   }
+  const notifs = getStore('medi_notifications') || [];
+  const orders = getStore('medi_orders') || [];
+  const notifList = $('#account-notif-list');
+  const emptyOrders = $('#account-orders-empty');
+  const dot = $('#account-notif-dot');
+  if (dot) dot.hidden = !notifs.some(n => !n.read);
+  if (notifList) {
+    const items = notifs.length
+      ? notifs
+      : orders.map(o => ({ title: `Commande ${o.order_number}`, text: `${o.status_label} · ${fmt(o.total_amount)}` }));
+    notifList.replaceChildren(...items.slice(0, 8).map(n =>
+      el('li', { className: 'account-notif-item' },
+        el('strong', { textContent: n.title }),
+        el('span', { textContent: n.text })
+      )
+    ));
+    if (emptyOrders) emptyOrders.hidden = items.length > 0;
+  }
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  const t = $('#site-toast');
+  if (!t) return;
+  t.textContent = msg;
+  t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.hidden = true; }, 6000);
+}
+
+function addNotification(title, text) {
+  const list = getStore('medi_notifications') || [];
+  list.unshift({ id: Date.now(), title, text, read: false });
+  localStorage.setItem('medi_notifications', JSON.stringify(list.slice(0, 15)));
+  syncAccountUI();
+  showToast(`${title} — ${text}`);
+}
+
+function markNotificationsRead() {
+  const list = getStore('medi_notifications') || [];
+  if (!list.some(n => !n.read)) return;
+  localStorage.setItem('medi_notifications', JSON.stringify(list.map(n => ({ ...n, read: true }))));
+  if ($('#account-notif-dot')) $('#account-notif-dot').hidden = true;
 }
 
 let lastCreatedOrderNumber = '';
@@ -309,7 +352,19 @@ $('#order').onsubmit = async e => {
 
   const finishOrder = o => {
     lastCreatedOrderNumber = o.order_number;
-    localStorage.setItem('medi_active_order', JSON.stringify({ order_number: o.order_number, status_label: o.status_label || o.status || 'Enregistrée' }));
+    const statusLabel = o.status_label || o.status || 'En attente de validation par Pharmacy Shop';
+    const totalAmount = o.amounts?.total_amount ?? 0;
+    localStorage.setItem('medi_active_order', JSON.stringify({ order_number: o.order_number, status_label: statusLabel }));
+    const orders = getStore('medi_orders') || [];
+    orders.unshift({
+      order_number: o.order_number,
+      status: o.status || 'pending',
+      status_label: statusLabel,
+      total_amount: totalAmount,
+      ordered_at: new Date().toISOString()
+    });
+    localStorage.setItem('medi_orders', JSON.stringify(orders.slice(0, 20)));
+    addNotification(`Commande ${o.order_number} confirmée`, `Statut : ${statusLabel}. Total : ${fmt(totalAmount)}.`);
     Object.keys(cart).forEach(k => delete cart[k]);
     promoApplied = false;
     renderCatalog();
@@ -318,7 +373,7 @@ $('#order').onsubmit = async e => {
     $('#order').hidden = true;
     $('#done').hidden = false;
     $('#doneNumber').textContent = o.order_number;
-    $('#doneText').textContent = 'Total : ' + fmt(o.amounts.total_amount) + '. ' + (o.requires_prescription_verification ? "Un pharmacien doit vérifier ton ordonnance avant la livraison." : 'Garde ce numéro pour suivre ta livraison.');
+    $('#doneText').textContent = 'Total : ' + fmt(totalAmount) + '. ' + (o.requires_prescription_verification ? "Un pharmacien doit vérifier ton ordonnance avant la livraison." : 'Garde ce numéro pour suivre ta livraison.');
     $('#done').focus();
   };
 
@@ -330,7 +385,8 @@ $('#order').onsubmit = async e => {
     const sub = picked().reduce((s, m) => s + m.price * cart[m.id], 0);
     finishOrder({
       order_number: 'ME-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + Math.random().toString(36).slice(2, 6).toUpperCase(),
-      status_label: 'Enregistrée',
+      status: 'pending',
+      status_label: 'En attente de validation par Pharmacy Shop',
       amounts: { total_amount: sub + currentFee() },
       requires_prescription_verification: picked().some(m => m.rx)
     });
@@ -473,6 +529,8 @@ if ($('#account-form')) {
 
 syncAccountUI();
 
+$('#account-toggle')?.addEventListener('click', markNotificationsRead);
+
 const trackingForm = $('#tracking-form');
 if (trackingForm) trackingForm.onsubmit = async e => {
   e.preventDefault();
@@ -486,12 +544,51 @@ if (trackingForm) trackingForm.onsubmit = async e => {
       ? `${order.status_label} (livraison : ${order.delivery.status_label})`
       : (order.status_label || order.status || 'inconnu');
     localStorage.setItem('medi_active_order', JSON.stringify({ order_number: order.order_number, status_label: statusText }));
+    const orders = getStore('medi_orders') || [];
+    const idx = orders.findIndex(o => o.order_number === order.order_number);
+    if (idx >= 0) {
+      orders[idx].status = order.status;
+      orders[idx].status_label = statusText;
+      localStorage.setItem('medi_orders', JSON.stringify(orders));
+    }
     syncAccountUI();
     result.textContent = 'Commande ' + order.order_number + ' — statut : ' + statusText + '.';
-  } catch (error) {
-    result.textContent = error.message;
+  } catch {
+    const orders = getStore('medi_orders') || [];
+    const localOrder = orders.find(o => o.order_number.toLowerCase() === code.toLowerCase());
+    if (localOrder) {
+      result.textContent = 'Commande ' + localOrder.order_number + ' — statut : ' + (localOrder.status_label || 'En attente de validation par Pharmacy Shop') + ' · Total : ' + fmt(localOrder.total_amount) + '.';
+    } else {
+      result.textContent = 'Aucune commande trouvée avec ce numéro.';
+    }
   }
 };
+
+async function syncOrderStatuses() {
+  if (!CONFIG.site && !isLocal) return;
+  const orders = getStore('medi_orders') || [];
+  let changed = false;
+  for (const item of orders.slice(0, 5)) {
+    try {
+      const res = await api('/orders/track?code=' + encodeURIComponent(item.order_number));
+      const live = res.data;
+      const newLabel = live.delivery?.status_label
+        ? `${live.status_label} (livraison : ${live.delivery.status_label})`
+        : (live.status_label || live.status);
+      if (live.status && live.status !== item.status) {
+        item.status = live.status;
+        item.status_label = newLabel;
+        changed = true;
+        addNotification(`Mise à jour ${item.order_number}`, `Pharmacy Shop : ${newLabel}`);
+      }
+    } catch { /* ignore offline orders */ }
+  }
+  if (changed) {
+    localStorage.setItem('medi_orders', JSON.stringify(orders));
+    syncAccountUI();
+  }
+}
+setInterval(() => { if (!document.hidden) syncOrderStatuses(); }, 15000);
 
 if ($('#blood-form')) {
   $('#blood-form').onsubmit = async e => {

@@ -44,7 +44,7 @@
           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
           <circle cx="12" cy="7" r="4" />
-        </svg></button><button class="btn-outline btn-sm nav-icon-btn" id="theme-toggle" type="button"
+        </svg><span class="nav-notif-dot" id="account-notif-dot" hidden></span></button><button class="btn-outline btn-sm nav-icon-btn" id="theme-toggle" type="button"
         aria-label="Activer le mode sombre" title="Mode sombre"><svg class="nav-svg" viewBox="0 0 24 24" fill="none"
           stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
@@ -242,6 +242,11 @@
           <button class="btn-outline btn-sm" id="account-logout" type="button">Déconnexion</button>
         </div>
       </div>
+      <div id="account-orders" class="account-cart">
+        <h3>Notifications &amp; Commandes</h3>
+        <ul id="account-notif-list" class="account-notif-list"></ul>
+        <p id="account-orders-empty">Aucune commande enregistrée pour le moment.</p>
+      </div>
       <div id="account-cart" class="account-cart">
         <h3>Mon panier de médicaments</h3>
         <ul class="lines"></ul>
@@ -325,6 +330,7 @@
       <div class="promo-code" id="promo-code">BIENVENUE</div>
     </div>
   </div>
+  <div id="site-toast" class="site-toast" role="status" aria-live="polite" hidden></div>
   <footer class="site-footer">
     <div class="footer-grid">
       <div>
