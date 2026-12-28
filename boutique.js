@@ -126,6 +126,10 @@ const filter = () => {
   });
   $('#none').hidden = n > 0;
 };
+$('#catalog-search-form')?.addEventListener('submit', e => {
+  e.preventDefault();
+  filter();
+});
 $('#search').oninput = () => {
   if ($('#header-search')) $('#header-search').value = $('#search').value;
   filter();
@@ -539,11 +543,13 @@ function resolvePhoto(url) {
   return url.replace(/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?/i, CONFIG.site);
 }
 
+const formatCategory = c => c ? c.charAt(0).toUpperCase() + c.slice(1) : 'Autres';
+
 const mapApiMed = m => ({
   id: m.id,
   name: m.name,
   generic: m.generic_name,
-  category: m.category || 'Autres',
+  category: formatCategory(m.category),
   info: [m.category, m.form].filter(Boolean).join(' · '),
   price: m.price,
   photo: resolvePhoto(m.image_url || m.photo_url || m.image || m.photo || ''),

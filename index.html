@@ -90,8 +90,21 @@
     <section id="colis">
       <div class="step step-catalog" data-step="0">
         <div class="catalog">
-          <label for="search" class="search-field">Rechercher un médicament<input id="search" type="search"
-              placeholder="Nom, forme ou catégorie"></label>
+          <form class="catalog-search-form" id="catalog-search-form" role="search">
+            <label for="search" class="search-field">Rechercher un médicament
+              <div class="search-input-group">
+                <input id="search" type="search" placeholder="Nom, forme ou catégorie">
+                <button class="btn btn-search" type="submit">
+                  <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                  </svg>
+                  <span>Rechercher</span>
+                </button>
+              </div>
+            </label>
+          </form>
           <nav id="med-menu" class="med-menu" aria-label="Catégories de médicaments"></nav>
           <div id="meds" class="med-list"></div>
           <p id="none" hidden>Aucun médicament disponible pour cette recherche.</p>
