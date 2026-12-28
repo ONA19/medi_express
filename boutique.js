@@ -468,15 +468,6 @@ const FALLBACK_MEDS = [
 const LICENSES = { 'CC BY 2.0': 'by/2.0', 'CC BY 4.0': 'by/4.0', 'CC BY-SA 3.0': 'by-sa/3.0', 'CC BY-SA 4.0': 'by-sa/4.0' };
 const link = (href, textContent) => el('a', { href, textContent, target: '_blank', rel: 'noopener' });
 
-function catalogNote() {
-  $('#catalog-note')?.remove();
-  if (!MEDS.some(m => m.credit)) return;
-  $('#meds').after(el('div', { id: 'catalog-note', className: 'catalog-note' },
-    el('p', { textContent: "Prix indicatifs, relevés le 27/12/2026 sur le site de la Pharmacie Sainte Marie (Libreville), sans affiliation. Photos d'illustration : l'emballage peut différer." }),
-    el('details', {}, el('summary', { textContent: 'Crédits photo' }), el('ul', {}, ...MEDS.filter(m => m.credit).map(({ name, credit: [file, author, license] }) =>
-      el('li', {}, name + ' : ', link('https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(file), author), ', ', link('https://creativecommons.org/licenses/' + LICENSES[license] + '/', license)))))));
-}
-
 function resolvePhoto(url) {
   if (!url) return '';
   if (!CONFIG.site) return url;
@@ -501,7 +492,6 @@ const medsSignature = list => list.map(m => [m.id, m.name, m.price, m.stock, m.r
 function renderCatalog() {
   $('#meds').replaceChildren();
   rows = MEDS.map(card);
-  catalogNote();
   if (!MEDS.some(m => m.category === activeCategory) && activeCategory !== 'Tous') activeCategory = 'Tous';
   renderMenu();
   filter();
