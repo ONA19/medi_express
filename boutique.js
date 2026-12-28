@@ -223,6 +223,10 @@ function syncAccountUI() {
     summary.hidden = !acc;
     if (acc) {
       $('#account-info').textContent = `${acc.name} · ${acc.phone} · ${acc.address}, ${acc.city}`;
+      if ($('#account-avatar')) {
+        $('#account-avatar').src = acc.photo || '';
+        $('#account-avatar').hidden = !acc.photo;
+      }
       if (!$('#customer_name').value) $('#customer_name').value = acc.name;
       if (!$('#customer_phone').value) $('#customer_phone').value = acc.phone;
       if (!$('#delivery_address').value) $('#delivery_address').value = acc.address;
@@ -303,20 +307,60 @@ $('#cart-open-rx')?.addEventListener('click', () => {
   if ($('#rx-modal')) $('#rx-modal').hidden = false;
 });
 
+let pendingAccountPhoto = '';
+if ($('#acc_photo')) {
+  $('#acc_photo').addEventListener('change', e => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const max = 240;
+        const scale = Math.min(1, max / Math.max(img.width, img.height));
+        const cv = document.createElement('canvas');
+        cv.width = Math.max(1, Math.round(img.width * scale));
+        cv.height = Math.max(1, Math.round(img.height * scale));
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        pendingAccountPhoto = cv.toDataURL('image/jpeg', 0.82);
+        if ($('#acc_photo_preview')) {
+          $('#acc_photo_preview').src = pendingAccountPhoto;
+          $('#acc_photo_preview').hidden = false;
+        }
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
 if ($('#account-form')) {
   $('#account-form').onsubmit = e => {
     e.preventDefault();
+    const existing = getStore('medi_account') || {};
     const acc = Object.fromEntries(new FormData(e.target));
+    acc.photo = pendingAccountPhoto || existing.photo || '';
     localStorage.setItem('medi_account', JSON.stringify(acc));
     syncAccountUI();
   };
   $('#account-edit').onclick = () => {
     const acc = getStore('medi_account') || {};
     ['name', 'phone', 'address', 'city', 'email'].forEach(k => { if ($('#acc_' + k)) $('#acc_' + k).value = acc[k] || ''; });
+    pendingAccountPhoto = acc.photo || '';
+    if ($('#acc_photo_preview')) {
+      $('#acc_photo_preview').src = pendingAccountPhoto;
+      $('#acc_photo_preview').hidden = !pendingAccountPhoto;
+    }
     $('#account-form').hidden = false;
     $('#account-summary').hidden = true;
   };
-  $('#account-logout').onclick = () => { localStorage.removeItem('medi_account'); syncAccountUI(); };
+  $('#account-logout').onclick = () => {
+    pendingAccountPhoto = '';
+    if ($('#acc_photo_preview')) $('#acc_photo_preview').hidden = true;
+    if ($('#account-avatar')) $('#account-avatar').hidden = true;
+    localStorage.removeItem('medi_account');
+    syncAccountUI();
+  };
 }
 
 syncAccountUI();

@@ -179,6 +179,10 @@
       </div>
       <p id="account-subtitle">Crée ton compte pour retrouver ton panier et suivre tes commandes.</p>
       <form id="account-form" class="account-form">
+        <div class="account-photo-row">
+          <img id="acc_photo_preview" class="account-avatar" alt="Aperçu de la photo de profil" hidden>
+          <label for="acc_photo">Photo de profil (facultatif)<input id="acc_photo" type="file" accept="image/*"></label>
+        </div>
         <label for="acc_name">Nom complet<input id="acc_name" name="name" maxlength="120" required></label>
         <label for="acc_phone">Téléphone<input id="acc_phone" type="tel" name="phone" maxlength="30" required></label>
         <label for="acc_address">Adresse<input id="acc_address" name="address" maxlength="255" required></label>
@@ -188,7 +192,10 @@
         <button class="btn" type="submit">Créer mon compte</button>
       </form>
       <div id="account-summary" hidden>
-        <p id="account-info"></p>
+        <div class="account-profile">
+          <img id="account-avatar" class="account-avatar" alt="Photo de profil" hidden>
+          <p id="account-info"></p>
+        </div>
         <div class="actions">
           <button class="btn-outline btn-sm" id="account-edit" type="button">Modifier</button>
           <button class="btn-outline btn-sm" id="account-logout" type="button">Déconnexion</button>
