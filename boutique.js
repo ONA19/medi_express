@@ -16,8 +16,15 @@ function setSound(v) {
   $('#sound').setAttribute('aria-pressed', v);
   $('#sound').setAttribute('aria-label', v ? 'Son activé' : 'Son désactivé');
   $('#sound').title = v ? 'Couper le son' : 'Activer le son';
+  if ($('#drawer-sound')) {
+    $('#drawer-sound').setAttribute('aria-pressed', v);
+    $('#drawer-sound').setAttribute('aria-label', v ? 'Couper le son' : 'Activer le son');
+    if ($('#drawer-sound-ico')) $('#drawer-sound-ico').textContent = v ? '🔊' : '🔇';
+    if ($('#drawer-sound-lbl')) $('#drawer-sound-lbl').textContent = v ? 'Son activé' : 'Son désactivé';
+  }
 }
 $('#sound').onclick = () => setSound(!sound);
+if ($('#drawer-sound')) $('#drawer-sound').onclick = () => setSound(!sound);
 
 const gate = $('#gate');
 if (gate) {
@@ -165,6 +172,7 @@ function refresh() {
   $$('.rxnote').forEach(n => n.hidden = !p.some(m => m.rx));
   $('#toSeal').disabled = $('#send').disabled = !p.length;
   if ($('#cart-count')) $('#cart-count').textContent = count;
+  if ($('#drawer-cart-count')) $('#drawer-cart-count').textContent = count;
   if ($('#account-cart-empty')) $('#account-cart-empty').hidden = p.length > 0;
   $('#items').replaceChildren(...p.flatMap((m, i) => [['medication_id', m.id], ['quantity', cart[m.id]]].map(([k, v]) => el('input', { type: 'hidden', name: `items[${i}][${k}]`, value: v }))));
 }
@@ -567,6 +575,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) load
 
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
+    closeDrawer?.();
     stopCamera();
     $$('.account-modal').forEach(m => {
       if (!m.hidden) {
@@ -575,4 +584,62 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) load
       }
     });
   });
+})();
+
+let closeDrawer;
+(() => {
+  const drawer = $('#mobile-drawer');
+  const backdrop = $('#drawer-backdrop');
+  const toggle = $('#menu-toggle');
+  if (!drawer || !backdrop || !toggle) return;
+
+  const open = () => {
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    backdrop.hidden = false;
+    toggle.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('drawer-open');
+    $('#drawer-close')?.focus();
+  };
+
+  closeDrawer = () => {
+    if (!drawer.classList.contains('open')) return;
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    backdrop.hidden = true;
+    toggle.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('drawer-open');
+    toggle.focus();
+  };
+
+  toggle.addEventListener('click', () => (drawer.classList.contains('open') ? closeDrawer() : open()));
+  $('#drawer-close')?.addEventListener('click', closeDrawer);
+  backdrop.addEventListener('click', closeDrawer);
+
+  $('#drawer-meds')?.addEventListener('click', () => { go(0); closeDrawer(); });
+  $('#drawer-rx')?.addEventListener('click', () => { closeDrawer(); if ($('#rx-modal')) $('#rx-modal').hidden = false; });
+  $('#drawer-blood')?.addEventListener('click', () => { closeDrawer(); if ($('#blood-modal')) $('#blood-modal').hidden = false; });
+  $('#drawer-tracking')?.addEventListener('click', () => { closeDrawer(); if ($('#tracking-modal')) $('#tracking-modal').hidden = false; });
+  $('#drawer-cart')?.addEventListener('click', () => { closeDrawer(); if ($('#cart-modal')) $('#cart-modal').hidden = false; });
+  $('#drawer-account')?.addEventListener('click', () => { closeDrawer(); if ($('#account-modal')) $('#account-modal').hidden = false; });
+})();
+
+(() => {
+  const applyTheme = theme => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem('medi_theme', theme);
+    const isLight = theme === 'light';
+    if ($('#theme-toggle')) {
+      $('#theme-toggle').textContent = isLight ? '☀️ Clair' : '🌙 Sombre';
+      $('#theme-toggle').setAttribute('aria-label', isLight ? 'Passer au thème sombre' : 'Passer au thème clair');
+    }
+    if ($('#drawer-theme-label')) {
+      $('#drawer-theme-label').textContent = isLight ? 'Thème : Clair' : 'Thème : Sombre';
+    }
+  };
+  const saved = localStorage.getItem('medi_theme') || 'dark';
+  applyTheme(saved);
+  const toggleTheme = () => applyTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
+  $('#theme-toggle')?.addEventListener('click', toggleTheme);
+  $('#drawer-theme')?.addEventListener('click', toggleTheme);
 })();

@@ -23,6 +23,8 @@
     </div>
   </div>
   <header><a class="logo" href="index.html">Medi-Express</a>
+    <button class="btn-outline btn-sm btn-icon burger-btn" id="menu-toggle" type="button"
+      aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mobile-drawer">☰</button>
     <form class="header-search" id="header-search-form" role="search">
       <input id="header-search" type="search" placeholder="Rechercher un médicament…" aria-label="Rechercher un médicament">
       <button class="btn btn-sm" type="submit" aria-label="Rechercher">🔍</button>
@@ -33,9 +35,27 @@
         sang</button><button class="btn-outline btn-sm" id="tracking-toggle"
         type="button">Suivi</button><button class="btn-outline btn-sm" id="cart-toggle" type="button">🛒 Panier (<span
           id="cart-count">0</span>)</button><button class="btn-outline btn-sm" id="account-toggle" type="button"
-        aria-label="Mon compte">👤 Compte</button><button class="btn-outline btn-sm btn-icon" id="sound" type="button"
-        aria-pressed="false" aria-label="Son désactivé" title="Activer le son">🔇</button></nav>
+        aria-label="Mon compte">👤 Compte</button><button class="btn-outline btn-sm" id="theme-toggle" type="button"
+        aria-label="Changer le thème" title="Paramètres : thème sombre ou clair">⚙️ Thème</button><button
+        class="btn-outline btn-sm btn-icon" id="sound" type="button" aria-pressed="false" aria-label="Son désactivé"
+        title="Activer le son">🔇</button></nav>
   </header>
+  <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+  <aside id="mobile-drawer" class="mobile-drawer" aria-label="Menu mobile" aria-hidden="true">
+    <div class="drawer-head">
+      <button class="drawer-close" id="drawer-close" type="button" aria-label="Fermer le menu">✕ <span>Menu</span></button>
+    </div>
+    <nav class="drawer-nav" aria-label="Navigation mobile">
+      <a class="drawer-item" id="drawer-meds" href="#colis"><span class="drawer-ico">💊</span><span class="drawer-lbl">Médicaments</span><span class="drawer-chev">›</span></a>
+      <button class="drawer-item" id="drawer-rx" type="button"><span class="drawer-ico">📄</span><span class="drawer-lbl">Ordonnance</span><span class="drawer-chev">›</span></button>
+      <button class="drawer-item" id="drawer-blood" type="button"><span class="drawer-ico">💧</span><span class="drawer-lbl">Don de sang</span><span class="drawer-chev">›</span></button>
+      <button class="drawer-item" id="drawer-tracking" type="button"><span class="drawer-ico">📍</span><span class="drawer-lbl">Suivi</span><span class="drawer-chev">›</span></button>
+      <button class="drawer-item" id="drawer-cart" type="button"><span class="drawer-ico">🛒</span><span class="drawer-lbl">Panier (<span id="drawer-cart-count">0</span>)</span><span class="drawer-chev">›</span></button>
+      <button class="drawer-item" id="drawer-account" type="button"><span class="drawer-ico">👤</span><span class="drawer-lbl">Compte</span><span class="drawer-chev">›</span></button>
+      <button class="drawer-item" id="drawer-theme" type="button"><span class="drawer-ico">⚙️</span><span class="drawer-lbl" id="drawer-theme-label">Thème : Sombre</span><span class="drawer-chev">›</span></button>
+      <button class="drawer-item drawer-item-sound" id="drawer-sound" type="button" aria-pressed="false" aria-label="Activer le son"><span class="drawer-ico" id="drawer-sound-ico">🔇</span><span class="drawer-lbl" id="drawer-sound-lbl">Son désactivé</span></button>
+    </nav>
+  </aside>
   <main>
     <section class="hero">
       <div>
