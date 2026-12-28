@@ -291,7 +291,7 @@ function bindModal(toggleSel, modalSel, closeSel, onClose) {
   return close;
 }
 
-bindModal('#account-toggle', '#account-modal', '#account-close');
+bindModal('#account-toggle', '#account-modal', '#account-close', () => stopAccCamera?.());
 $('#account-go-colis')?.addEventListener('click', () => { if ($('#account-modal')) $('#account-modal').hidden = true; });
 bindModal('#cart-toggle', '#cart-modal', '#cart-close');
 bindModal('#tracking-toggle', '#tracking-modal', '#tracking-close');
@@ -307,7 +307,46 @@ $('#cart-open-rx')?.addEventListener('click', () => {
   if ($('#rx-modal')) $('#rx-modal').hidden = false;
 });
 
-let pendingAccountPhoto = '';
+let pendingAccountPhoto = '', accStream = null;
+function stopAccCamera() {
+  if (accStream) {
+    accStream.getTracks().forEach(t => t.stop());
+    accStream = null;
+  }
+  if ($('#acc-video')) $('#acc-video').hidden = true;
+  if ($('#acc-snap-btn')) $('#acc-snap-btn').hidden = true;
+  if ($('#acc-cam-btn')) $('#acc-cam-btn').textContent = '📷 Prendre une photo';
+}
+
+if ($('#acc-cam-btn') && $('#acc-video') && $('#acc-canvas')) {
+  $('#acc-cam-btn').addEventListener('click', async () => {
+    if (accStream) { stopAccCamera(); return; }
+    try {
+      accStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
+      $('#acc-video').srcObject = accStream;
+      $('#acc-video').hidden = false;
+      $('#acc-snap-btn').hidden = false;
+      $('#acc-cam-btn').textContent = 'Fermer la caméra';
+    } catch {
+      alert("Impossible d'accéder à la caméra. Vérifie les permissions.");
+    }
+  });
+  $('#acc-snap-btn')?.addEventListener('click', () => {
+    const v = $('#acc-video'), cv = $('#acc-canvas');
+    if (!v.videoWidth) return;
+    const max = 240, scale = Math.min(1, max / Math.max(v.videoWidth, v.videoHeight));
+    cv.width = Math.max(1, Math.round(v.videoWidth * scale));
+    cv.height = Math.max(1, Math.round(v.videoHeight * scale));
+    cv.getContext('2d').drawImage(v, 0, 0, cv.width, cv.height);
+    pendingAccountPhoto = cv.toDataURL('image/jpeg', 0.82);
+    if ($('#acc_photo_preview')) {
+      $('#acc_photo_preview').src = pendingAccountPhoto;
+      $('#acc_photo_preview').hidden = false;
+    }
+    stopAccCamera();
+  });
+}
+
 if ($('#acc_photo')) {
   $('#acc_photo').addEventListener('change', e => {
     const file = e.target.files?.[0];
@@ -337,6 +376,7 @@ if ($('#acc_photo')) {
 if ($('#account-form')) {
   $('#account-form').onsubmit = e => {
     e.preventDefault();
+    stopAccCamera();
     const existing = getStore('medi_account') || {};
     const acc = Object.fromEntries(new FormData(e.target));
     acc.photo = pendingAccountPhoto || existing.photo || '';
@@ -621,6 +661,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) load
     if (e.key !== 'Escape') return;
     closeDrawer?.();
     stopCamera();
+    stopAccCamera?.();
     $$('.account-modal').forEach(m => {
       if (!m.hidden) {
         m.hidden = true;

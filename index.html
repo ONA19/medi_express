@@ -181,8 +181,16 @@
       <form id="account-form" class="account-form">
         <div class="account-photo-row">
           <img id="acc_photo_preview" class="account-avatar" alt="Aperçu de la photo de profil" hidden>
-          <label for="acc_photo">Photo de profil (facultatif)<input id="acc_photo" type="file" accept="image/*"></label>
+          <div class="account-photo-inputs">
+            <label for="acc_photo">Photo de profil (facultatif)<input id="acc_photo" type="file" accept="image/*"></label>
+            <div class="rx-scan-controls">
+              <button class="btn-outline btn-sm" id="acc-cam-btn" type="button">📷 Prendre une photo</button>
+              <button class="btn btn-sm" id="acc-snap-btn" type="button" hidden>📸 Capturer</button>
+            </div>
+          </div>
         </div>
+        <video id="acc-video" autoplay playsinline hidden></video>
+        <canvas id="acc-canvas" hidden></canvas>
         <label for="acc_name">Nom complet<input id="acc_name" name="name" maxlength="120" required></label>
         <label for="acc_phone">Téléphone<input id="acc_phone" type="tel" name="phone" maxlength="30" required></label>
         <label for="acc_address">Adresse<input id="acc_address" name="address" maxlength="255" required></label>
