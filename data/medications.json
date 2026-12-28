@@ -151,10 +151,48 @@
             "manufacturer": "Crinex",
             "image_url": null,
             "is_active": true
+        },
+        {
+            "id": 10,
+            "sku": "MED-SPAS-80",
+            "name": "Spasfon Lyoc 80mg",
+            "generic_name": "Phloroglucinol",
+            "category": "Gastro-entérologie",
+            "dosage": "80mg",
+            "form": "Lyophilisat oral",
+            "description": "Antispasmodique musculotrope pour soulager les douleurs digestives et urinaires.",
+            "price": 4500,
+            "stock_quantity": 34,
+            "low_stock_threshold": 10,
+            "is_low_stock": false,
+            "requires_prescription": false,
+            "expires_at": "2028-09-15",
+            "manufacturer": "Teva",
+            "image_url": null,
+            "is_active": true
+        },
+        {
+            "id": 11,
+            "sku": "MED-BETA-125",
+            "name": "Bétadine Dermique 10%",
+            "generic_name": "Povidone iodée",
+            "category": "Soins & Hygiène",
+            "dosage": "125ml",
+            "form": "Solution cutanée",
+            "description": "Antiseptique local à large spectre pour le nettoyage et la désinfection des plaies.",
+            "price": 3800,
+            "stock_quantity": 28,
+            "low_stock_threshold": 8,
+            "is_low_stock": false,
+            "requires_prescription": false,
+            "expires_at": "2029-03-10",
+            "manufacturer": "Meda Pharma",
+            "image_url": null,
+            "is_active": true
         }
     ],
     "meta": {
-        "total": 8,
+        "total": 10,
         "last_page": 1,
         "synced_at": "2026-12-28T11:09:23+00:00"
     }
